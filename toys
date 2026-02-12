@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Игра: Достань игрушку</title>
+    <style>
+        :root {
+            /* ЗДЕСЬ МОЖНО ЗАМЕНИТЬ ФОН */
+            --bg-image: url('https://images.unsplash.com/photo-1558023784-f8343393cb06?q=80&w=2000');
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-image) no-repeat center center/cover;
+            font-family: sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        #box {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        #box:hover { transform: translateX(-50%) scale(1.1); }
+
+        .toy {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            font-size: 50px;
+            cursor: pointer;
+            transition: all 0.5s ease-out;
+            user-select: none;
+        }
+
+        /* Модальное окно */
+        #quiz-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            z-index: 100;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background: #f0f0f0;
+        }
+
+        .btn:hover { background: #e0e0e0; }
+
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 90;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="box" onclick="spawnToy()">📦<br>Нажми меня!</div>
+</div>
+
+<div id="overlay"></div>
+<div id="quiz-modal">
+    <h3 id="question-text">Вопрос</h3>
+    <div id="answers"></div>
+</div>
+
+<script>
+    const toys = ['🧸', '🚗', '🚀', '🦖', '⚽', '🎨'];
+    const questions = [
+        { q: "Какого цвета небо?", a: ["Синий", "Зеленый", "Красный"], correct: 0 },
+        { q: "Сколько будет 2 + 2?", a: ["3", "4", "5"], correct: 1 },
+        { q: "Кто говорит 'Мяу'?", a: ["Собака", "Кот", "Слон"], correct: 1 },
+        { q: "Самая большая планета?", a: ["Земля", "Марс", "Юпитер"], correct: 2 }
+    ];
+
+    let currentToyElement = null;
+
+    function spawnToy() {
+        const toy = document.createElement('div');
+        toy.className = 'toy';
+        toy.innerText = toys[Math.floor(Math.random() * toys.length)];
+        
+        // Рандомное направление вылета
+        const angle = (Math.random() * 120 - 60); 
+        const distance = 200 + Math.random() * 200;
+        
+        document.getElementById('game-container').appendChild(toy);
+
+        // Анимация вылета
+        setTimeout(() => {
+            toy.style.transform = `translate(${angle}px, -${distance}px) rotate(${angle}直deg)`;
+        }, 50);
+
+        toy.onclick = () => openQuiz(toy);
+    }
+
+    function openQuiz(toy) {
+        currentToyElement = toy;
+        const randomQ = questions[Math.floor(Math.random() * questions.length)];
+        
+        document.getElementById('question-text').innerText = randomQ.q;
+        const answersDiv = document.getElementById('answers');
+        answersDiv.innerHTML = '';
+
+        randomQ.a.forEach((text, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = text;
+            btn.onclick = () => {
+                if (index === randomQ.correct) {
+                    alert("Правильно!");
+                    toy.remove(); // Игрушка исчезает при верном ответе
+                    closeQuiz();
+                } else {
+                    alert("Попробуй еще раз!");
+                }
+            };
+            answersDiv.appendChild(btn);
+        });
+
+        document.getElementById('quiz-modal').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+    }
+
+    function closeQuiz() {
+        document.getElementById('quiz-modal').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
